@@ -1,17 +1,13 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // Колонки — контейнеры с классом .scrum-column
   const columns = document.querySelectorAll('.scrum-column');
-  // Задачи — элементы с классом .task
-  const tasks = document.querySelectorAll('.task');
 
-  // DRAG START
-  tasks.forEach(task => {
+  // DRAG & INLINE
+  const makeDraggable = (task) => {
     task.setAttribute('draggable', true);
     task.addEventListener('dragstart', e => {
       e.dataTransfer.setData('text/plain', task.dataset.id);
     });
 
-    // INLINE EDIT
     const titleEl = task.querySelector('.task-title');
     titleEl.addEventListener('dblclick', () => {
       const old = titleEl.textContent.trim();
@@ -43,24 +39,23 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
     });
-  });
+  };
 
-  // DROP & UPDATE STATUS
+  document.querySelectorAll('.task').forEach(makeDraggable);
+
+  // DROP
   columns.forEach(col => {
     col.addEventListener('dragover', e => {
       e.preventDefault();
       col.classList.add('drag-over');
     });
-    col.addEventListener('dragleave', () => {
-      col.classList.remove('drag-over');
-    });
+    col.addEventListener('dragleave', () => col.classList.remove('drag-over'));
     col.addEventListener('drop', e => {
       e.preventDefault();
       col.classList.remove('drag-over');
       const id = e.dataTransfer.getData('text/plain');
       const task = document.querySelector(`.task[data-id="${id}"]`);
       if (!task) return;
-      // Вложенный container называется .tasks
       col.querySelector('.tasks').appendChild(task);
 
       fetch('update_status.php', {
@@ -78,4 +73,45 @@ document.addEventListener('DOMContentLoaded', () => {
       .catch(() => alert('Ошибка сети'));
     });
   });
+
+  // ДОБАВЛЕНИЕ
+  const form = document.querySelector('#add-task-form');
+  if (form) {
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const title = form.querySelector('[name=title]').value.trim();
+      const start_date = form.querySelector('[name=start_date]').value;
+      const due_date = form.querySelector('[name=due_date]').value;
+
+      if (!title) return alert('Введите название задачи');
+
+      fetch('add_board.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ title, start_date, due_date })
+      })
+      .then(r => r.json())
+      .then(json => {
+        if (json.success) {
+          const task = document.createElement('div');
+          task.className = 'task';
+          task.dataset.id = json.id;
+          task.innerHTML = `
+            <div class="task-title" contenteditable="true">${title}</div>
+            <div class="task-actions">
+              <a href="delete.php?id=${json.id}" onclick="return confirm('Удалить задачу?');">
+                <i class="fa-solid fa-trash"></i>
+              </a>
+            </div>
+          `;
+          makeDraggable(task);
+          document.querySelector('.scrum-column[data-status="todo"] .tasks').prepend(task);
+          form.reset();
+        } else {
+          alert(json.error || 'Ошибка создания');
+        }
+      })
+      .catch(() => alert('Ошибка сети'));
+    });
+  }
 });

@@ -32,49 +32,7 @@ $tasks = $stmt->fetchAll();
         <div class="preloader__spinner"></div>
         <div class="preloader__text">Загрузка...</div>
     </div>   
-    <header>
-        <nav>
-            <a href="archive.php">Архив</a>
-            <a href="scrum.php"> Доска</a>
-            <a href="profile.php"> Профиль</a>
-            <a href="logout.php"> Выйти</a>
-        </nav>
-    </header>
-    <div class="navigation open">
-        <div class="menu-toggle"></div>
-        <ul class="list">
-            <li class="list-item active" style="--color: #BED057">
-                <a href="index.php">
-                    <span class="icon"><i class="fa-solid fa-list"></i></span>
-                    <span class="text">Задачи</span>
-                </a>
-            </li>
-            <li class="list-item" style="--color: #D54A27">
-                <a href="archive.php">
-                    <span class="icon"><i class="fa-solid fa-box-archive"></i></span>
-                    <span class="text">Архив</span>
-                </a>
-            </li>
-            <li class="list-item" style="--color: #D54A27">
-                <a href="scrum.php">
-                    <span class="icon"><i class="fa-solid fa-box-archive"></i></span>
-                    <span class="text">Доска</span>
-                </a>
-            </li>
-            <li class="list-item" style="--color: #1AA313">
-                <a href="profile.php">
-                    <span class="icon"><i class="fa-solid fa-circle-user"></i></span>
-                    <span class="text">Профиль</span>
-                </a>
-            </li>
-            <li class="list-item" style="--color: #5437F5">
-                <a href="logout.php">
-                    <span class="icon"><i class="fa-solid fa-door-open"></i></span>
-                    <span class="text">Выйти</span>
-                </a>
-            </li>
-        </ul>
-    </div>
+    <?php include 'navigation.php'; ?>
     <div class="container">
         <form method="post" action="add_task.php">
             <h2>Добавить задачу</h2>
